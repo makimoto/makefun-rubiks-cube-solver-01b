@@ -5,15 +5,15 @@ Entry for make.fun bounty `rubiks-cube-solver-01-run-20261129` ("Build the best 
 `main.ts` (Node 22, run as `node /bot/main.ts`) solves each `/input/<id>/cube.txt` and writes
 `/output/<id>/solution.txt`.
 
-Approach: Kociemba's two-phase algorithm (the kit's baseline solver, cubejs-derived, MIT — see
-NOTICE), extended in three ways:
+Approach: Kociemba two-phase search over the 6 distinct coordinate systems
+({UD, RL, FB} axes × forward/inverse), pruned by an exact phase-1 distance table
+(FlipSlice under the 16 D4h symmetries × Twist, 140.9M states) built at startup in
+~4 s: exact distances 0–9, "≥10" elsewhere. Phase 1 uses an IDA* bounded by that
+table; phase 2 finishes inside the G1 subgroup. A second, globally node-capped
+pass revisits the worst cubes first. All budgets are node counts, never the
+clock, so two runs are byte-identical.
 
-- the search keeps going after the first solution within a deterministic node budget
-  (node counts only, never the clock, so runs are byte-identical);
-- all 24 whole-cube rotations of the cube are tried as symmetry views (conjugation by
-  facelet-level rotation + colour relabelling, `views.mjs`), and later searches are capped
-  at one move under the best solution so far;
-- all 24 rotations of the inverse cube are tried as well, mapping solutions back by
-  inversion.
+Practice set (kit): score 828,887 vs house baseline 564,967 (v2: 720,319).
+Local wall time ~19 s for all 10 cubes, peak RSS ~236 MB.
 
-Practice set (kit): score 703,035 vs house baseline 564,967.
+`cube.mjs` is derived from the kit's cube implementation (MIT — see NOTICE/LICENSE).
